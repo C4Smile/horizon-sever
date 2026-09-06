@@ -160,6 +160,54 @@ export class PlayerBuildingService {
     });
   }
 
+  /**
+   * Drops an order the player asked to drop. Only one that is still waiting:
+   * a started one already spent the resources, and handing them back is a
+   * design decision nobody has taken.
+   * @param playerId - who is asking
+   * @param queueId - the order to drop
+   */
+  async dropFromQueue(playerId: number, queueId: number) {
+    const order = await this.buildingQueueService.findOne({ where: { id: queueId } });
+
+    if (!order || order.playerId !== playerId)
+      throw new HttpException("Queue not found", HttpStatus.NOT_FOUND);
+
+    // the row is always persisted as Started; what actually says an order is
+    // waiting is being in the in-memory queue rather than in process
+    const waiting = this.playerQueue(playerId).some((queued) => queued.id === queueId);
+    if (!waiting)
+      throw new HttpException("Only a waiting order can be dropped", HttpStatus.CONFLICT);
+
+    this.queue[playerId] = this.playerQueue(playerId).filter((queued) => queued.id !== queueId);
+    await this.buildingQueueService.delete(queueId);
+
+    this.logger.debug(`Queue ${queueId} dropped by player ${playerId}`);
+    return { status: 200 };
+  }
+
+  /**
+   * Turns down an order whose prerequisites the player has not met.
+   * @param playerId - who is asking
+   * @param buildingId - what they want built
+   */
+  private async assertRequirements(playerId: number, buildingId: number) {
+    const required = this.gameService
+      .get()
+      .buildingReqBuildings.filter((requirement) => requirement.entityId === buildingId);
+    if (!required.length) return;
+
+    const standing = await this.playerBuildingService.find({
+      where: { playerId, state: BuildingState.Working },
+    });
+
+    for (const requirement of required) {
+      const mine = standing.find((building) => building.buildingId === requirement.buildingReqId);
+      if (!mine || mine.level < requirement.level)
+        throw new HttpException("Requirements not met", HttpStatus.PRECONDITION_FAILED);
+    }
+  }
+
   async cancelQueue(dto: CancelQueueDto) {
     this.logger.debug(
       `Building ${dto.buildingId}, action ${String(BuildingQueueActions[dto.action])} could not be started, not enough resources`,
@@ -186,6 +234,11 @@ export class PlayerBuildingService {
       this.inProcess[dto.playerId]
     )
       throw new HttpException("Full queue", HttpStatus.CONFLICT);
+
+    // building something the player has not earned yet is not a client concern:
+    // the panel greys the order, and the api turns it down all the same
+    if (dto.action === BuildingQueueActions.Building)
+      await this.assertRequirements(dto.playerId, dto.buildingId);
 
     const today = new Date();
 
