@@ -10,6 +10,8 @@ API del juego (NestJS). En local corre en el puerto 3010: `PORT=3010 pnpm start`
 - Borrado lógico con `deletedAt`. Renombrar columnas necesita una migración escrita a mano.
 - Los nombres de query params siguen a la librería del cliente; no cambiarlos solo en un lado.
 - No subir credenciales ni `.env`.
+- Montar en local: pasos en `README.md`. `config.yaml` no va en git; su plantilla es `config.example.yaml`. Si añades una clave a `config.yaml`, añádela también a `config.example.yaml` (sin contraseñas reales).
+- Las imágenes subidas desde el dashboard se guardan en `public/images/` y hay que commitearlas.
 
 ### Código viejo en `master`
 
