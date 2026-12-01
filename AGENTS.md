@@ -1,6 +1,6 @@
 # horizon-sever
 
-Rama por defecto en GitHub: `master`.
+Rama por defecto en GitHub: `main`. `master` está obsoleta: no se trabaja ni se abren PR contra ella.
 
 ## Proyecto
 
@@ -10,6 +10,15 @@ API del juego (NestJS). En local corre en el puerto 3010: `PORT=3010 pnpm start`
 - Borrado lógico con `deletedAt`. Renombrar columnas necesita una migración escrita a mano.
 - Los nombres de query params siguen a la librería del cliente; no cambiarlos solo en un lado.
 - No subir credenciales ni `.env`.
+
+### Código viejo en `master`
+
+`master` guarda 31 commits de 2022 (de `SitoNumbis/horizon-sever`) que no se pasaron a `main`: batallas, chat y mensajes por sockets, ventajas, defensas, barcos, flujo de elegir nación, base de datos en español, logout. Están obsoletos, pero ante cualquier duda sobre cómo funcionaba algo de eso, revisar ahí:
+
+```sh
+git log --oneline main..origin/master
+git show origin/master:<ruta>
+```
 
 ## Trabajo en equipo (Claude Code y Codex)
 
