@@ -1,73 +1,62 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# horizon-sever
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API del juego Horizon (NestJS + MySQL). La usan `horizon-browser-game` y `horizon-dashboard`.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Montar en local
 
-## Description
+Necesitas Node, pnpm y MySQL 9.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+1. Crea la base de datos:
 
-## Installation
+   ```sh
+   mysql -u root -p -e "CREATE DATABASE horizon"
+   ```
 
-```bash
-$ npm install
+2. Copia la configuración y pon tu usuario y contraseña de MySQL en `db`:
+
+   ```sh
+   cp config.example.yaml config.yaml
+   ```
+
+   `config.yaml` no se sube a git: lleva tu contraseña.
+
+3. Instala y arranca el server una vez. Al arrancar crea todas las tablas solo:
+
+   ```sh
+   pnpm install
+   PORT=3010 pnpm start
+   ```
+
+   Cuando veas `Nest application successfully started`, páralo con `Ctrl+C`.
+
+4. Carga el catálogo del juego (edificios, barcos, cañones, techs, naciones, recursos, imágenes y el admin):
+
+   ```sh
+   mysql -u root -p horizon < migrations/003-seed-defaults.sql
+   ```
+
+5. Arranca de nuevo con `PORT=3010 pnpm start`.
+
+Para comprobar que funciona:
+
+```sh
+curl -X POST localhost:3010/auth/login -H 'content-type: application/json' \
+  -d '{"username":"administrador","password":"horizon123"}'
 ```
 
-## Running the app
+Devuelve un `token`. Ese mismo usuario entra al dashboard.
 
-```bash
-# development
-$ npm run start
+### Migraciones
 
-# watch mode
-$ npm run start:dev
+En una base nueva solo hace falta `003-seed-defaults.sql`. Las demás (`001`, `002`, `004`, `005`) son para actualizar bases creadas antes de septiembre de 2026; en una base nueva `001` falla y el resto no cambia nada.
 
-# production mode
-$ npm run start:prod
-```
+### Imágenes
 
-## Test
+Las imágenes del juego están en `public/images/` y van en git. Las que se suben desde el dashboard también se guardan ahí: hay que commitearlas para que el resto del equipo las tenga.
 
-```bash
-# unit tests
-$ npm run test
+## Comandos
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
+- `pnpm dev`: arranca con recarga automática.
+- `pnpm build`: compila.
+- `pnpm lint`: revisa y corrige el estilo.
+- `pnpm test` y `pnpm test:e2e`: pasan los tests.

@@ -1,0 +1,34 @@
+db:
+  url: 127.0.0.1
+  port: 3306
+  name: horizon
+  user: root
+  password: cambia-esto
+
+game:
+  crewUpkeep: 1
+  captainUpkeep: 5
+  shipUpkeep: 10
+  shipSpeed: 1
+  maxBuildingQueue: 2
+  patch: 0.0.1
+  realm: local
+  # a game day in real seconds: the tick production and the build queue run on
+  dayInSeconds: 3
+  queue:
+    building: 2
+  resources:
+    # Keyed by resource id, and the ids come from the order 003 seeds them in:
+    # 1 Madera, 2 Suministros, 3 Monedas, 4 Poblacion. A resource added from
+    # the dashboard lands here with no entry, which means a capacity of 0, and
+    # a resource with no capacity never accumulates.
+    basicStart:
+      1: 500
+      2: 500
+      3: 500
+      4: 100
+    startCapacity:
+      1: 5000
+      2: 5000
+      3: 5000
+      4: 1000
